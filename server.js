@@ -19,7 +19,7 @@ function apply(op,p,d){if(!okPath(p))return{code:'invalid_argument',message:'Ong
  const msg='data: '+JSON.stringify({p,d:store[p]===undefined?null:store[p]})+'\n\n';clients.forEach(r=>r.write(msg));saveSoon();return null}
 const send=(res,code,obj)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))};
 http.createServer((req,res)=>{const u=req.url.split('?')[0];
- if(req.method=='GET'&&(u=='/'||u=='/index.html')){try{const h=fs.readFileSync(path.join(DIR,'public','index.html'));res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(h)}catch(e){return send(res,500,{message:'public/index.html ontbreekt'})}}
+ if(req.method=='GET'&&(u=='/'||u=='/index.html')){try{const pf=[path.join(DIR,'public','index.html'),path.join(DIR,'index.html')].find(f=>fs.existsSync(f));const h=fs.readFileSync(pf);res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(h)}catch(e){return send(res,500,{message:'public/index.html ontbreekt'})}}
  if(req.method=='GET'&&u=='/api/snapshot')return send(res,200,{store});
  if(req.method=='GET'&&u=='/api/events'){res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store',Connection:'keep-alive'});res.write('retry: 2000\n\n');clients.add(res);const ka=setInterval(()=>res.write(': ka\n\n'),25000);req.on('close',()=>{clearInterval(ka);clients.delete(res)});return}
  if(req.method=='POST'&&u=='/api/op'){let b='',big=false;req.on('data',c=>{b+=c;if(b.length>5e6){big=true;req.destroy()}});req.on('end',()=>{if(big)return;let j;try{j=JSON.parse(b)}catch(e){return send(res,400,{code:'invalid_argument',message:'Ongeldige JSON'})}
