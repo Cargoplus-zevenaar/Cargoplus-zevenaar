@@ -1,0 +1,53 @@
+CARGOPLUS INTERNE DEMO
+======================
+
+Wat is dit?
+Een kleine server die de CargoPlus-demo op jullie eigen netwerk draait. Collega's openen een intern
+adres in de browser en werken allemaal in dezelfde gegevens. Er is geen internet of Claude-link nodig.
+
+Wat heb je nodig?
+- Eén computer of server die tijdens de test aan staat (bijvoorbeeld een Windows-pc of een Linux-server).
+- Node.js (gratis, versie 18 of nieuwer, LTS): https://nodejs.org  - dit vraag je eenmalig aan IT.
+  Controle: open een opdrachtprompt en typ  node --version
+- Verder niets: er hoeven geen pakketten te worden geinstalleerd.
+
+Starten
+1. Pak deze map uit op de computer, bijvoorbeeld in C:\cargoplus
+2. Windows: dubbelklik op start.bat      Linux/Mac: voer ./start.sh uit
+3. In het venster verschijnen de adressen, bijvoorbeeld:
+      http://localhost:8080
+      http://192.168.1.25:8080   (voor collega's op het netwerk)
+4. Collega's openen het tweede adres (of de computernaam, bijvoorbeeld http://pc-planning:8080).
+5. Het venster moet open blijven. Stoppen kan met Ctrl+C.
+
+De eerste keer wordt automatisch voorbeeldgegevens aangemaakt (fictieve zendingen en carriers).
+
+Als collega's de pagina niet kunnen openen
+- Vraag IT om poort 8080 open te zetten in de Windows Firewall van deze computer (alleen intern netwerk).
+- Een andere poort kan: zet voor het starten de omgevingsvariabele PORT, bijvoorbeeld  set PORT=9000
+
+Waar staan de gegevens?
+- In de map data\cargoplus-data.json (alles in een bestand).
+- Er wordt automatisch een kopie per dag bewaard in data\backups (de laatste 30 dagen).
+- Terugzetten: stop de server, kopieer een bestand uit backups naar data\cargoplus-data.json, start weer.
+- Kopieer de map data ook regelmatig naar een andere plek (netwerkschijf), niet alleen op dezelfde computer.
+
+De demo gebruiken
+- Op het inlogscherm kies je een rol met een knop. Meerdere mensen mogen dezelfde rol gebruiken.
+- Rechtsboven moet "Shared - live" staan. Staat er "Local only", dan is de server niet bereikbaar.
+- Knop "Demo guide" bevat een stappenplan. De Teamleider kan alle gegevens terugzetten met "Reset demo data".
+- "Export Excel" levert hier een CSV-bestand met alle zendingen (opent in Excel).
+
+Let op (beveiliging)
+- Dit is een demo. De login is niet echt beveiligd en iedereen die het adres kan bereiken, kan
+  de gegevens lezen en wijzigen. Draai het alleen op het interne netwerk en zet het niet op internet.
+- Gebruik voor de test fictieve of geanonimiseerde gegevens.
+- Er is geen versleutelde verbinding (http, geen https).
+- Voor echt gebruik zijn echte inlog (bijvoorbeeld via jullie bedrijfsaccounts), rechten per rol op de server,
+  https en beheer door IT nodig.
+
+Techniek (voor IT)
+- server.js: een Node.js-server zonder externe pakketten. Serveert public/index.html en een kleine API
+  (/api/snapshot, /api/op, /api/events) voor opslaan en live bijwerken. Gegevens worden in een JSON-bestand bewaard.
+- De server werkt wijzigingen per veld bij, zodat twee mensen die verschillende velden van dezelfde zending aanpassen elkaar
+  niet overschrijven. Bij hetzelfde veld wint de laatste.
