@@ -47,7 +47,7 @@ Let op (beveiliging)
   https en beheer door IT nodig.
 
 Techniek (voor IT)
-- server.js: een Node.js-server zonder externe pakketten. Serveert public/index.html en een kleine API
+- server.js: een Node.js-server zonder externe pakketten. Serveert index.html (in de map public of naast server.js) en een kleine API
   (/api/snapshot, /api/op, /api/events) voor opslaan en live bijwerken. Gegevens worden in een JSON-bestand bewaard.
 - De server werkt wijzigingen per veld bij, zodat twee mensen die verschillende velden van dezelfde zending aanpassen elkaar
   niet overschrijven. Bij hetzelfde veld wint de laatste.
