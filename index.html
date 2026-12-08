@@ -21,7 +21,7 @@ window.__gh=GH;
 const mrg=(a,b)=>{const r={...a};for(const k in b){const v=b[k];if(v&&typeof v=='object'&&!Array.isArray(v)&&r[k]&&typeof r[k]=='object'&&!Array.isArray(r[k]))r[k]=mrg(r[k],v);else r[k]=v}return r};
 const aop=(S,o)=>{if(o.o=='set')S[o.p]=o.d;else if(o.o=='update')S[o.p]=S[o.p]?mrg(S[o.p],o.d):o.d;else delete S[o.p]};
 let gE='',gP=[],gW=false,gT=null,gPoll=0;
-const gU=()=>'https://api.github.com/repos/'+GH.repo+'/contents/',gQ=()=>GH.branch?'?ref='+encodeURIComponent(GH.branch):'',gH=x=>({Authorization:'Bearer '+GH.token,'X-GitHub-Api-Version':'2022-11-28',...x});
+const gU=()=>'https://api.github.com/repos/'+GH.repo+'/contents/',gQ=()=>GH.branch?'?ref='+encodeURIComponent(GH.branch):'',gH=x=>({Authorization:'Bearer '+GH.token,...x});
 async function gGet(cond){const h=gH({Accept:'application/vnd.github.raw+json'});if(cond&&gE)h['If-None-Match']=gE;let r;try{r=await fetch(gU()+'cargoplus-data.json'+gQ(),{headers:h,cache:'no-store'})}catch(e){throw new Error('GitHub is niet bereikbaar')}
  if(r.status==304)return null;if(r.status==404){const t=await r.json().catch(()=>({}));if(/not found/i.test(t.message||'')&&await gRepoOk())return{S:{},e:''};throw new Error('Repository of token niet gevonden of geen toegang')}
  if(r.status==401||r.status==403)throw new Error('GitHub-token ongeldig of geen rechten (status '+r.status+')');if(!r.ok)throw new Error('GitHub-fout '+r.status);
@@ -143,7 +143,7 @@ if(!ready){ready=true;clearTimeout(tmr);rem=clone(srv);rebuild();afterReady()}el
 if(!seedChecked&&Object.keys(fresh).length>=6){seedChecked=true;if(!srv['config/users']){doSeed()}else checkDelays()}}
 function doSeed(){const x=seed();USERS.splice(0,USERS.length,...clone(DEF_USERS));db={s:x.s,c:x.c,n:[],au:[],reg:DEF_REG.map(y=>({...y})),users:USERS};syncReg();save();checkDelays();if(me)render()}
 function loadLocal(){let r=null;try{r=JSON.parse(localStorage.getItem('cp6'))}catch(e){}if(!r)r=seed();db=r;db.fu={...FU0,...(db.fu||{})};db.cust=db.cust||[];db.n=db.n||[];db.au=db.au||[];if(db.users)USERS.splice(0,USERS.length,...db.users);else db.users=USERS;db.reg=db.reg||DEF_REG.map(x=>({...x}));syncReg()}
-function afterReady(){bnr('');$('#cn').textContent='';$('#lb').disabled=false;qlogin();
+function afterReady(){bnr('');$('#cn').textContent='';if(window.__ghErr){$('#cn').textContent='Shared storage (GitHub) failed: '+window.__ghErr;$('#cn').style.color='var(--er)'}$('#lb').disabled=false;qlogin();
 setSync(mode=='live'?'Shared · live':'Local only (this browser)');$('#dgm').textContent=mode=='live'?'Data is shared with everyone using this demo.':'Data lives only in this browser.';$('#dgl').style.display=mode=='live'?'':'none';
 if(!started){started=1;try{const u=USERS.find(x=>x.u==sessionStorage.getItem('cpu'));if(u&&!me)start(u)}catch(e){}}
 if(mode=='local')checkDelays()}
@@ -437,6 +437,7 @@ Loading date:|Laaddatum:|Ladedatum:|Data załadunku:
 Tomorrow (+1)|Morgen (+1)|Morgen (+1)|Jutro (+1)
 Day after tomorrow (+2)|Overmorgen (+2)|Übermorgen (+2)|Pojutrze (+2)
 Clear date|Datum wissen|Datum löschen|Wyczyść datę
+Shared storage (GitHub) failed: {0}|Gedeelde opslag (GitHub) mislukt: {0}|Gemeinsamer Speicher (GitHub) fehlgeschlagen: {0}|Wspólny magazyn (GitHub) nie działa: {0}
 Shared storage (GitHub)…|Gedeelde opslag (GitHub)…|Gemeinsamer Speicher (GitHub)…|Wspólny magazyn (GitHub)…
 Shared storage (GitHub)|Gedeelde opslag (GitHub)|Gemeinsamer Speicher (GitHub)|Wspólny magazyn (GitHub)
 Demo only, use fictional data. The data is stored as one file in a GitHub repository, so everyone with the same settings sees the same data.|Alleen voor de demo, gebruik fictieve gegevens. De gegevens staan als één bestand in een GitHub-repository, zodat iedereen met dezelfde instellingen dezelfde gegevens ziet.|Nur für die Demo, bitte fiktive Daten verwenden. Die Daten liegen als eine Datei in einem GitHub-Repository, alle mit denselben Einstellungen sehen dieselben Daten.|Tylko demo, używaj fikcyjnych danych. Dane są w jednym pliku w repozytorium GitHub, więc wszyscy z tymi samymi ustawieniami widzą te same dane.
@@ -772,6 +773,6 @@ v('#ghsv').onclick=()=>{const g=get();if(!/^[^\/\s]+\/[^\/\s]+$/.test(g.repo)||!
 v('#ghoff').onclick=()=>{localStorage.removeItem('cp-gh');location.reload()};
 v('#ghln').onclick=()=>{const g=get();if(!g.repo||!g.token){v('#ghm').textContent='Fill in repository and token first.';return}const u=location.origin+location.pathname+'#gh='+encodeURIComponent(g.repo+'~'+g.token+'~'+g.branch);v('#ghm').textContent=u;try{navigator.clipboard.writeText(u).then(()=>{v('#ghm').textContent='Copied: '+u}).catch(()=>{})}catch(e){}}}
 window.ghDlg=ghDlg;
-if(window.__ghErr)setTimeout(()=>alert('Shared storage (GitHub): '+window.__ghErr),600)})();
+})();
 </script>
 </body></html>
