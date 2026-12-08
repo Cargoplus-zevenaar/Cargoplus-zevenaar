@@ -1,0 +1,37 @@
+GEDEELDE OPSLAG VIA GITHUB (ALLEEN VOOR DE DEMO, FICTIEVE GEGEVENS)
+===================================================================
+
+Waarom?
+De demo kan op GitHub Pages draaien (gratis website). De gegevens staan dan als een bestand
+in een aparte GitHub-repository, zodat iedereen dezelfde zendingen ziet.
+Gebruik dit NIET voor echte klant-, prijs- of zendinggegevens.
+
+Eenmalig inrichten (door iemand met een GitHub-account van Cargoplus-zevenaar)
+1. Website aanzetten
+   Repository "Cargoplus-zevenaar" > Settings > Pages > Source: "Deploy from a branch",
+   Branch "main", map "/ (root)" > Save. Na een minuut staat de link bovenaan die pagina.
+   (Bij een privé-repository heeft GitHub Pages een betaald GitHub-abonnement nodig.)
+2. Opslag-repository maken
+   Nieuwe, lege repository, bijvoorbeeld "cargoplus-demo-data" (privé mag).
+   Zet er een bestand in (bijvoorbeeld README.md), anders is de repository helemaal leeg.
+3. Toegangssleutel (token) maken
+   GitHub > je profielfoto > Settings > Developer settings > Personal access tokens >
+   Fine-grained tokens > Generate new token.
+   - Repository access: Only select repositories > kies alleen "cargoplus-demo-data"
+   - Permissions > Repository permissions > Contents: Read and write
+   - Kies een vervaldatum (bijvoorbeeld 30 dagen) en kopieer het token (begint met github_pat_).
+4. Verbinden
+   Open de demo-website, klik op het inlogscherm op "Shared storage (GitHub)...",
+   vul "Cargoplus-zevenaar/cargoplus-demo-data" en het token in, klik "Save and reload".
+   Rechtsboven moet "Shared - live" staan.
+5. Collega's uitnodigen
+   Klik in hetzelfde venster op "Copy share link" en stuur die link naar collega's.
+   Het token zit in de link: deel hem alleen met mensen die de demo mogen zien.
+   Na het openen onthoudt de browser de instelling en verdwijnt het token uit de adresbalk.
+
+Goed om te weten
+- Wijzigingen van anderen verschijnen binnen ongeveer 5 seconden.
+- Opslaan duurt een paar seconden. Bij veel gelijktijdig werk kan het even trager zijn.
+- Foto's van afleverbewijzen maken het bestand snel groot; gebruik er niet te veel in de demo.
+- Uitschakelen: "Shared storage (GitHub)..." > "Switch off". Token ingetrokken? Verwijder het in GitHub.
+- "Reset demo data" in de Demo guide zet de voorbeeldgegevens terug voor iedereen.
