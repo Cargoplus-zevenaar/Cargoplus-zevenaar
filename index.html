@@ -375,7 +375,7 @@ if(!X){const cols=Object.keys(sh[0]||{}),q2=v=>'"'+String(v==null?'':v).replace(
 const wb=X.utils.book_new();[['Shipments',sh],['Carriers',C],['History',H],['Issues',I]].forEach(([n,r])=>X.utils.book_append_sheet(wb,X.utils.json_to_sheet(r),n));
 try{await D.save({filename:'cargoplus-'+iso(0)+'.xlsx',data:X.write(wb,{type:'array',bookType:'xlsx'})})}catch(e){if(e&&e.code!='declined')alert('Export failed: '+(e.message||e))}}
 $('#xl').onclick=exportXlsx;
-const qlogin=()=>$('#dq').innerHTML=['lena','anna','jonas','tom','eva','sanne','fenna','balkan'].map(n=>{const u=USERS.find(x=>x.u==n);return u?`<button class="btn" data-q="${n}">${RN[u.r]}${u.g?' '+u.g:''} · ${u.n.split(' ')[0]}</button>`:''}).join('');
+const qlogin=()=>$('#dq').innerHTML=USERS.filter(u=>u.u&&!u.off&&u.r!='M').map(u=>`<button class="btn" data-q="${esc(u.u)}">${RN[u.r]||u.r}${u.g?' '+esc(u.g):''} · ${esc(u.n.split(' ')[0])}</button>`).join('');
 $('#dq').onclick=e=>{const b=e.target.closest('[data-q]');if(b)start(USERS.find(x=>x.u==b.dataset.q))};
 $('#rs').onclick=doReset;
 addEventListener('hashchange',render);document.addEventListener('click',e=>{if(!e.target.closest('#admm')){const m=document.getElementById('admd');if(m)m.classList.remove('open')}});boot();setInterval(()=>{if(ready)checkDelays()},6e4);
