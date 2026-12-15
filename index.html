@@ -203,7 +203,7 @@ if(t=='ro')return`<label>${l}<span id="ro-${k}">${k=='partner'?eur(v===''?null:v
 if(t=='reg')return`<label>${l}<select data-k="${k}" ${d}><option value="">Select…</option>${opt(REG,0,v)}</select></label>`;
 if(t=='svc')return`<label>${l}<select data-k="${k}" ${d}>${opt(USERS.filter(u=>uh(u,'S')).map(u=>u.n),0,v)}</select></label>`;
 if(t=='x')return`<label class="w">${l}<textarea rows="2" data-k="${k}" ${d}>${esc(v)}</textarea></label>`;
-return`<label${t=='dw'?' class="w"':''}>${l}<input type="${{t:'text',n:'number',d:'date',dw:'date',dt:'datetime-local',tm:'time'}[t]}" ${t=='n'?'step="any"':t=='dt'?'step="900"':''} data-k="${k}" value="${esc(v)}" ${d}></label>`}
+return`<label${t=='dw'?' class="w"':''}>${l}<input type="${{t:'text',n:'number',d:'date',dw:'date',dt:'datetime-local',tm:'time'}[t]}" ${t=='n'?'step="any"'+(['ldm','pallets','euN'].includes(k)?' min="0"':''):t=='dt'?'step="900"':''} data-k="${k}" value="${esc(v)}" ${d}></label>`}
 /* ---- Excel (.xlsx) reader, no external library ---- */
 /* ---- price rating from entered quotes ---- */
 const WB=[1000,2500,5000,10000],WL=['up to 1 t','1-2.5 t','2.5-5 t','5-10 t','over 10 t'],wb=s=>{const i=WB.findIndex(x=>(+s.weight||0)<=x);return i<0?WB.length:i},gf=s=>gk(s)+'|'+wb(s)+'|'+(s.dg?1:0),eur2=v=>'€ '+(+v).toFixed(2).replace('.',','),MINC=3,gk=s=>(s.dCountry||'').toUpperCase()+'|'+Math.ceil(+s.ldm||0);
@@ -345,7 +345,7 @@ if(t.dataset.a=='st'){const s=cur_s();if(s&&t.value){if(t.value=='Z-Status'&&!s.
 if(t.dataset.ri!==undefined){const r=db.reg[+t.dataset.ri],ov=r.p;r.p=t.value;syncReg();au('Region '+r.n,'Default planner',ov,r.p);return save()}
 if(t.dataset.ui!==undefined){const u=USERS[+t.dataset.ui],k=t.dataset.k;if(k=='pw'){if(t.value)sha(t.value).then(h=>{u.h=h;db.users=USERS;au('User '+u.n,'password','','reset');save();t.value=''});return}if(u.n==cur.n&&(k=='r'||k=='off'||k=='x'))return rUsers();if(k=='x'){const ov=u.x||'',c=t.dataset.xr,s=new Set(ov.split('').filter(Boolean));t.checked?s.add(c):s.delete(c);u.x=XR.map(r=>r[0]).filter(r=>s.has(r)).join('')||undefined;au('User '+u.n,'extra roles',ov,u.x||'');db.users=USERS;return save()}const ov=u[k];u[k]=k=='off'?!t.checked:k=='car'?(+t.value||undefined):t.value;if(k=='r'){u.x=u.r=='V'||u.r=='B'?undefined:(u.x||'').split('').filter(c=>c!=u.r).join('')||undefined;if(u.r=='V'||ov=='V'||u.r=='B'||ov=='B')rUsers()}au('User '+u.n,k,ov,u[k]);db.users=USERS;return save()}
 if(t.dataset.c){const c=db.c.find(x=>x.id==t.dataset.c),k=t.dataset.k,ov=String(c[k]);c[k]=k=='a'?t.checked:k=='c'?t.value.split(',').map(x=>x.trim().toUpperCase()).filter(Boolean):t.value;au('Carrier '+c.n,k,ov,c[k]);save();return}
-const k=t.dataset.k,s=cur_s();if(!k||!s)return;const v=t.type=='checkbox'?t.checked:t.value,o=s[k];if(v==o)return;if(k=='tour'&&v&&!/^\d{1,6}$/.test(v)){t.value=o;return err('Tour number must contain digits only.')}
+const k=t.dataset.k,s=cur_s();if(!k||!s)return;const v=t.type=='checkbox'?t.checked:t.value,o=s[k];if(v==o)return;if(['ldm','pallets','euN'].includes(k)&&v!==''&&!(+v>=0)){t.value=o==null?'':o;return err((k=='ldm'?'Loading meters':'Pallets')+' cannot be negative.')}if(k=='tour'&&v&&!/^\d{1,6}$/.test(v)){t.value=o;return err('Tour number must contain digits only.')}
 const lab=(FS.flatMap(f=>f[1]).find(f=>f[0]==k)||FL.find(f=>f[0]==k)||[k,{partner:'Partner price',tour:'Tour number',ind:'Shipment indicator',secure:'Safeparking'}[k]||k])[1];
 lg(s,lab,o,v);s[k]=v;if(k=='eu'&&!v&&s.euN){lg(s,'EU pallets (number)',s.euN,'');s.euN=''}if(['Planned','In Transit','Delayed'].includes(s.status)&&['dg','dCountry','dCity','dZip','ldm','weight','loadPS','unPS','unPE','partner','cName'].includes(k))notify([s.service,s.planner],s.id,'Important change on '+sn(s)+': '+lab+' '+(o||'empty')+' → '+(v||'empty'),'Change',cur.n);save();err('');refresh(s);
 if(k=='eu'){save();rDet(s);return}
@@ -476,6 +476,8 @@ Tomorrow (+1)|Morgen (+1)|Morgen (+1)|Jutro (+1)
 Day after tomorrow (+2)|Overmorgen (+2)|Übermorgen (+2)|Pojutrze (+2)
 Clear date|Datum wissen|Datum löschen|Wyczyść datę
 Done|Klaar|Erledigt|Gotowe
+Loading meters cannot be negative.|Laadmeters mogen niet negatief zijn.|Lademeter dürfen nicht negativ sein.|Metry ładunkowe nie mogą być ujemne.
+Pallets cannot be negative.|Pallets mogen niet negatief zijn.|Paletten dürfen nicht negativ sein.|Palety nie mogą być ujemne.
 My requests|Mijn aanvragen|Meine Anfragen|Moje zgłoszenia
 Your requests and their status|Jouw aanvragen en hun status|Ihre Anfragen und deren Status|Twoje zgłoszenia i ich status
 Your request "{0}" is now: {1}|Je aanvraag "{0}" is nu: {1}|Ihre Anfrage "{0}" ist jetzt: {1}|Twoje zgłoszenie "{0}" ma teraz status: {1}
