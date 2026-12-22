@@ -8,7 +8,7 @@ let store={};try{store=JSON.parse(fs.readFileSync(DATA,'utf8'))}catch(e){if(fs.e
 let KEY=process.env.CARGOPLUS_KEY||'';try{if(!KEY)KEY=fs.readFileSync(path.join(DATA_DIR,'access-key.txt'),'utf8').trim()}catch(e){}
 const crypto=require('crypto');
 const keyOk=(req,q)=>{if(!KEY)return true;const g=String(req.headers['x-cargoplus-key']||new URLSearchParams(q||'').get('key')||'');const a=crypto.createHash('sha256').update(g).digest(),b=crypto.createHash('sha256').update(KEY).digest();return crypto.timingSafeEqual(a,b)};
-const SEC={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"};
+const SEC={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.zippopotam.us; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"};
 const clients=new Set();let timer=null,lastBk=0;
 const merge=(a,b)=>{const r={...a};for(const k in b){const v=b[k];if(v&&typeof v=='object'&&!Array.isArray(v)&&r[k]&&typeof r[k]=='object'&&!Array.isArray(r[k]))r[k]=merge(r[k],v);else r[k]=v}return r};
 function flush(){timer=null;const tmp=DATA+'.tmp';fs.writeFileSync(tmp,JSON.stringify(store));fs.renameSync(tmp,DATA);
