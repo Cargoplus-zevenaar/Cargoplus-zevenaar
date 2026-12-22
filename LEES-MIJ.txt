@@ -51,3 +51,13 @@ Techniek (voor IT)
   (/api/snapshot, /api/op, /api/events) voor opslaan en live bijwerken. Gegevens worden in een JSON-bestand bewaard.
 - De server werkt wijzigingen per veld bij, zodat twee mensen die verschillende velden van dezelfde zending aanpassen elkaar
   niet overschrijven. Bij hetzelfde veld wint de laatste.
+
+
+BEVEILIGING (belangrijk voor de intranetserver)
+- Zet een toegangssleutel, anders kan iedereen op het netwerk alle gegevens lezen en wijzigen.
+  Optie 1: omgevingsvariabele CARGOPLUS_KEY (bijvoorbeeld in start.bat: set CARGOPLUS_KEY=een-lange-geheime-zin).
+  Optie 2: maak het bestand data/access-key.txt met een lange geheime zin erin.
+- Bij het eerste bezoek vraagt de pagina eenmalig om deze sleutel (per browser onthouden).
+- Wie inlogt met het standaardwachtwoord moet direct een eigen wachtwoord kiezen (minstens 8 tekens).
+- Zet bij echt gebruik de snelle inlogknoppen uit (pagina Users).
+- Gebruik voor echte gegevens geen GitHub-opslag en geen demo-server: draai het op Azure met inloggen via het bedrijfsaccount.
