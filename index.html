@@ -213,9 +213,9 @@ document.addEventListener('input',e=>{const t=e.target,k=t&&t.dataset&&t.dataset
 function adopt(force){if(!force&&ss(srv)==ss(rem))return;rem=clone(srv);rebuild();safeRender()}
 function onSrv(c,snap){if(mode!='live')return;Object.keys(srv).forEach(p=>{if(p.startsWith(c+'/'))delete srv[p]});snap.docs.forEach(d=>{srv[c+'/'+d.id]=d.data()});gotit(c,snap.metadata&&snap.metadata.fromCache)}
 function onSrvDoc(p,snap){if(mode!='live')return;if(snap.exists)srv[p]=snap.data();else delete srv[p];gotit(p,snap.metadata&&snap.metadata.fromCache)}
-function gotit(k,fc){got[k]=1;if(!fc)fresh[k]=1;if(Object.keys(got).length<6)return;
+const NSRC=9;function gotit(k,fc){got[k]=1;if(!fc)fresh[k]=1;if(Object.keys(got).length<NSRC)return;
 if(!ready){ready=true;clearTimeout(tmr);rem=clone(srv);rebuild();afterReady()}else if(busy||wq.length){stale=true}else adopt();
-if(!seedChecked&&Object.keys(fresh).length>=6){seedChecked=true;if(!srv['config/users']){doSeed()}else checkDelays()}}
+if(!seedChecked&&Object.keys(fresh).length>=NSRC){seedChecked=true;if(!srv['config/users']&&!Object.keys(srv).some(p=>p.startsWith('shipments/'))){doSeed()}else checkDelays()}}
 function doSeed(){const x=seed();USERS.splice(0,USERS.length,...clone(DEF_USERS));db={s:x.s,c:x.c,n:[],au:[],rq:[],reg:DEF_REG.map(y=>({...y})),users:USERS};syncReg();save();checkDelays();if(me)render()}
 function loadLocal(){let r=null;try{r=JSON.parse(localStorage.getItem('cp6'))}catch(e){}if(!r)r=seed();db=r;db.fu={...FU0,...(db.fu||{})};db.cust=db.cust||[];db.n=db.n||[];db.au=db.au||[];db.rq=db.rq||[];if(db.users)USERS.splice(0,USERS.length,...db.users);else db.users=USERS;db.reg=db.reg||DEF_REG.map(x=>({...x}));syncReg()}
 function afterReady(){db.rq=db.rq||[];db.cm=db.cm||[];db.ch=db.ch||[];{let ch=0;if(!USERS.some(u=>u.r=='B')){USERS.push({n:'Fenna Bakker',u:'fenna',r:'B'});ch=1}if(!USERS.some(u=>u.u=='admin')){USERS.push({n:'Robin Wille',u:'admin',r:'M'});ch=1}USERS.forEach(u=>{if(u.u=='admin'&&u.r!='M'){u.r='M';delete u.x;ch=1}});if(ch){db.users=USERS;save()}}bnr('');$('#cn').textContent='';if(window.__ghErr){$('#cn').textContent='Shared storage (GitHub) failed: '+window.__ghErr;$('#cn').style.color='var(--er)'}$('#lb').disabled=false;qlogin();
