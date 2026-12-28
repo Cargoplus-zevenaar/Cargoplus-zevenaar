@@ -580,7 +580,7 @@ const TPN='Give this password to the user. At first login they must choose their
 
 function fpDlg(){if(document.getElementById('fpd'))return;const d=dlgBase('fpd',90);d.style.alignItems='center';d.style.justifyContent='center';
 d.innerHTML='<div class="card" style="max-width:420px;width:100%"><h3 style="margin-top:0">Forgot your password?</h3><div id="fpb"><p class="mu" style="margin-top:0">Enter your username. An admin or teamleider will be asked to give you a new temporary password. They will check first that it is really you. Nothing changes to your account until then.</p><label style="display:block;margin-bottom:8px">Username<input id="fpu" style="width:100%" autocomplete="off" maxlength="30"></label><div style="display:flex;gap:8px"><button class="btn pri" id="fps">Send request</button><button class="btn" id="fpx">Cancel</button></div></div></div>';
-document.body.appendChild(d);const q=x=>d.querySelector(x);q('#fpx').onclick=()=>d.remove();setTimeout(()=>q('#fpu').focus(),50);
+document.body.appendChild(d);const q=x=>d.querySelector(x);q('#fpx').onclick=()=>d.remove();setTimeout(()=>{const f=q('#fpu');f&&f.focus()},50);
 q('#fps').onclick=()=>{const un=q('#fpu').value.trim().toLowerCase();if(!un)return;const u=USERS.find(x=>x.u==un&&!x.off);db.pr=db.pr||[];
 if(u&&!db.pr.some(r=>r.u==un)&&db.pr.length<200){db.pr.push({u:un,t:Date.now()});auU('Login screen','User '+u.n,'password','','forgot password: request sent')}save();
 q('#fpb').innerHTML='<p>If this username exists, a request has been sent. Ask an admin or teamleider in person for your new temporary password.</p><button class="btn pri" id="fpc">Close</button>';q('#fpc').onclick=()=>d.remove()};
